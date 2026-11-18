@@ -86,7 +86,7 @@ public class BLUE_AUTO extends OpMode {
 
                 waitMs(200),
 
-                // If ANY are detected: Red is 34, 35, 36, 37; Blue is 42, 43, 44, 45
+                // If ANY are detected: Red audience is 34, 35, 36, 37; Blue opposite audience is 42, 43, 44, 45
                 //      RIGHT
                 // Otherwise:
                 //      LEFT
