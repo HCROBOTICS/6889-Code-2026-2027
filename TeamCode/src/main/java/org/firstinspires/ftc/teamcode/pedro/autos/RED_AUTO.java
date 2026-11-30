@@ -46,6 +46,8 @@ public class RED_AUTO extends OpMode {
     private final Pose startPose = p.of(8, 24, 180);
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
+    private final Pose flower1 = p.of(19, 48.54, 180);
+    private final Pose flower2 = p.of(10, 48.54, 180);
     private final Pose path1l = p.of(58.82, 122.90, -90);
     private final Pose path1lDone = p.of(12.37, 106.83, -180);
     private final Pose path1rDone = p.of(12.37, 90, 180); //curve with ctrlPose1
@@ -69,6 +71,12 @@ public class RED_AUTO extends OpMode {
     private Path path1rDone() {
         return curve(path1r, controlPose1, path1rDone).linear(path1r, path1rDone).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
     }
+    private Path flower1() {
+        return line(path1r, flower1).linear(path1r, flower1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+    }
+    private Path flower2() {
+        return line(flower1, flower2).linear(flower1, flower2).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
+    }
 
     private boolean hasAnyTag(int... tagIds) {
         for (int tagId : tagIds) {
@@ -82,9 +90,10 @@ public class RED_AUTO extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 // Drive to AprilTag checking position
-                follow(follower, checkPath()),
-
+                follow(follower, path1r()),
+                shoot(),
                 waitMs(200),
+                flower(),
 
                 // If ANY are detected: Red is 34, 35, 36, 37; Blue is 42, 43, 44, 45
                 //      RIGHT
@@ -125,7 +134,7 @@ public class RED_AUTO extends OpMode {
         //result.getPipeLineIndex()
 
 
-        leftServo = hardwareMap.get(Servo.class, "left intake servo");
+        //leftServo = hardwareMap.get(Servo.class, "left intake servo");
         rightServo = hardwareMap.get(Servo.class, "right intake servo");
         intake = hardwareMap.get(DcMotor.class, "intake");
         shooter = hardwareMap.get(DcMotor.class, "shooter");
@@ -154,7 +163,7 @@ public class RED_AUTO extends OpMode {
     public void loop() {
 
         rightServo.setPosition(0.35);
-        leftServo.setPosition(0.175);
+        //leftServo.setPosition(0.175);
         // Update PedroPathing
         follower.update();
 
@@ -237,6 +246,23 @@ public class RED_AUTO extends OpMode {
 
                 // Stop shooter
                 instant(() -> shooter.setPower(0))
+        );
+    }
+
+    private Command flower() {
+        return sequential(
+                follow(follower, flower1()),
+                instant(() -> rightServo.setPosition(0.35)),
+
+                waitMs(300),
+
+                follow(follower, flower2()),
+
+                waitMs(1000),
+
+                follow(follower, flower1()),
+
+                follow(follower, checkPath())
         );
     }
 }
