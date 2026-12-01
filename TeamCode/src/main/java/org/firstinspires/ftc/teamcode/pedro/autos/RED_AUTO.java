@@ -157,12 +157,13 @@ public class RED_AUTO extends OpMode {
         schedule(autoRoutine());        //comment this if not using paths
         intake.setPower(0);
         shooter.setPower(-0.3);
+        rightServo.setPosition(0.35);
+
     }
 
     @Override
     public void loop() {
 
-        rightServo.setPosition(0.35);
         //leftServo.setPosition(0.175);
         // Update PedroPathing
         follower.update();
