@@ -78,15 +78,11 @@ public class RED_AUTO extends OpMode {
         return line(flower1, flower2).linear(flower1, flower2).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
     }
     private Path flowerReturnToFlower1() {
-        return line(flower2, flower1)
-                .linear(flower2, flower1)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+        return line(flower2, flower1).linear(flower2, flower1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
     }
 
     private Path flowerReturnToCheck() {
-        return line(flower1, checkPath1)
-                .linear(flower1, checkPath1)
-                .with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+        return line(flower1, checkPath1).linear(flower1, checkPath1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
     }
 
     private boolean hasAnyTag(int... tagIds) {
