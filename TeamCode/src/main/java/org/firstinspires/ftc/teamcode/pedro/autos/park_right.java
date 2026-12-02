@@ -1,36 +1,32 @@
 package org.firstinspires.ftc.teamcode.pedro.autos;
 
-import com.pedropathing.ivy.Command;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.pedropathing.follower.Follower;
-
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.math.Pose;
-
-import static com.pedropathing.api.Paths.*;
-import com.pedropathing.paths.Path;
-
-import com.pedropathing.ivy.Scheduler;
-
+import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.conditional;
-import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import com.qualcomm.hardware.limelightvision.*;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Autonomous
-public class park extends OpMode {
+public class park_right extends OpMode {
     private Follower follower;
     private Servo leftServo;
     private Servo rightServo;
@@ -45,7 +41,7 @@ public class park extends OpMode {
 
     private final Pose startPose = p.of(8, 24, 180);
     private final Pose path1 = p.of(18.30, 24.00, 180);
-    private final Pose path2 = p.of(11.09, 120.77, 180);
+    private final Pose path2 = p.of(11.09, 94, 180);
     private final Pose controlPose1 = p.of(27.453857791225424, 54.282904689863834, 0);
 
 
