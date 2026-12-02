@@ -43,7 +43,7 @@ public class RED_AUTO extends OpMode {
     ArrayList<Integer> tags = new ArrayList<>();
     private final PoseFactory p = PoseFactory.degrees(); // (X, Y, heading in deg.)
 
-    private final Pose startPose = p.of(8, 24, 180);
+    private final Pose startPose = p.of(8, 24, 0);
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
     private final Pose flower1 = p.of(23, 48.54, 180);
@@ -78,7 +78,7 @@ public class RED_AUTO extends OpMode {
         return line(flower1, flower2).linear(flower1, flower2).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
     }
     private Path flowerReturnToFlower1() {
-        return line(flower2, flower1).linear(flower2, flower1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+        return line(flower2, flower1).linear(flower2, flower1).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
     }
 
     private Path flowerReturnToCheck() {
