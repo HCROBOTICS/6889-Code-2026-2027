@@ -46,8 +46,8 @@ public class RED_AUTO extends OpMode {
     private final Pose startPose = p.of(8, 24, 0);
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
-    private final Pose flower1 = p.of(23, 48.54, 180);
-    private final Pose flower2 = p.of(15, 48.54, 180);
+    private final Pose flower1 = p.of(30, 48.54, 180);
+    private final Pose flower2 = p.of(20, 48.54, 180);
     private final Pose path1l = p.of(58.82, 122.90, -90);
     private final Pose path1lDone = p.of(12.37, 106.83, -180);
     private final Pose path1rDone = p.of(12.37, 90, 180); //curve with ctrlPose1
@@ -290,7 +290,7 @@ public class RED_AUTO extends OpMode {
                 follow(follower, flower1()),
 
                 // Open the intake servo
-                instant(() -> rightServoPos = 0.87),
+                instant(() -> rightServoPos = 0.89),
 
                 waitMs(300),
 
@@ -302,8 +302,14 @@ public class RED_AUTO extends OpMode {
                 // Start intake
                 instant(() -> intake.setPower(-0.9)),
 
+                waitMs(100),
+                instant(() -> rightServoPos = 0.9),
+                waitMs(100),
+                instant(() -> rightServoPos = 0.85),
+
                 // Collect
                 waitMs(1000),
+                instant(() -> rightServoPos = 0.87),
 
                 // Stop intake
                 instant(() -> intake.setPower(0)),
