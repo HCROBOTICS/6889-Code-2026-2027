@@ -37,6 +37,7 @@ public class RED_AUTO extends OpMode {
     private Servo motorstopperservo;
     private DcMotor shooter;
     private DcMotor intake;
+    private double rightServoPos;
     //int rightStartServo;
     //int leftStartServo;
     Limelight3A limelight;
@@ -89,6 +90,7 @@ public class RED_AUTO extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
+                instant(() -> rightServoPos = 0.5),
                 // Drive to AprilTag checking position
                 follow(follower, path1r()),
                 shoot(),
@@ -154,22 +156,26 @@ public class RED_AUTO extends OpMode {
 
     @Override
     public void start() {
-        schedule(autoRoutine());        //comment this if not using paths
+        rightServoPos = 0.5;
+        rightServo.setPosition(0);
+
+        schedule(autoRoutine());
+
         intake.setPower(0);
         shooter.setPower(-0.3);
-        rightServo.setPosition(0.35);
-
     }
 
     @Override
     public void loop() {
 
-        //leftServo.setPosition(0.175);
         // Update PedroPathing
         follower.update();
 
-        // IMPORTANT: Execute the Ivy scheduler every loop!
+// Execute the Ivy scheduler
         Scheduler.execute();
+
+// Constantly apply the current servo position
+        rightServo.setPosition(rightServoPos);
 
         // Clear old detections so invalid frames don't leave stale tags
         tags.clear();
@@ -224,6 +230,7 @@ public class RED_AUTO extends OpMode {
 
     private Command shoot() {
         return sequential(
+                instant(() -> rightServoPos = 0.5),
                 // Start shooter
                 instant(() -> shooter.setPower(-0.75)),
 
@@ -252,17 +259,37 @@ public class RED_AUTO extends OpMode {
 
     private Command flower() {
         return sequential(
+                instant(() -> rightServoPos = 0.5),
+                // Drive to the flower
                 follow(follower, flower1()),
-                instant(() -> rightServo.setPosition(0.35)),
+
+                // Open the intake servo
+                instant(() -> rightServoPos = 0.35),
 
                 waitMs(300),
 
+                // Move into the flower and collect
                 follow(follower, flower2()),
+
+                waitMs(100),
+
+                instant(() -> intake.setPower(-0.9)),
+
+                // Keep feeding for 1 second
+                waitMs(1000),
+
+                // Stop feeding
+                instant(() -> intake.setPower(0)),
 
                 waitMs(1000),
 
+                // Close the intake servo
+                instant(() -> rightServoPos = 0.5),
+
+                // Return from the flower
                 follow(follower, flower1()),
 
+                // Continue along the path
                 follow(follower, checkPath())
         );
     }
