@@ -38,8 +38,7 @@ public class RED_AUTO extends OpMode {
     private DcMotor shooter;
     private DcMotor intake;
     private double rightServoPos;
-    //int rightStartServo;
-    //int leftStartServo;
+    private boolean redTagSeenAtCheck = false;
     Limelight3A limelight;
     ArrayList<Integer> tags = new ArrayList<>();
     private final PoseFactory p = PoseFactory.degrees(); // (X, Y, heading in deg.)
@@ -78,6 +77,17 @@ public class RED_AUTO extends OpMode {
     private Path flower2() {
         return line(flower1, flower2).linear(flower1, flower2).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
     }
+    private Path flowerReturnToFlower1() {
+        return line(flower2, flower1)
+                .linear(flower2, flower1)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+    }
+
+    private Path flowerReturnToCheck() {
+        return line(flower1, checkPath1)
+                .linear(flower1, checkPath1)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+    }
 
     private boolean hasAnyTag(int... tagIds) {
         for (int tagId : tagIds) {
@@ -91,18 +101,24 @@ public class RED_AUTO extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 instant(() -> rightServoPos = 0.5),
-                // Drive to AprilTag checking position
                 follow(follower, path1r()),
+
                 shoot(),
                 waitMs(200),
                 flower(),
+                // Allow Limelight time to get a reading
+                waitMs(300),
+
+                // Save whether a red tag was detected at the checking position
+                instant(() -> redTagSeenAtCheck = hasAnyTag(34, 35, 36, 37)),
+
 
                 // If ANY are detected: Red is 34, 35, 36, 37; Blue is 42, 43, 44, 45
                 //      RIGHT
                 // Otherwise:
                 //      LEFT
                 conditional(
-                        () -> hasAnyTag(34, 35, 36, 37),
+                        () -> redTagSeenAtCheck,
 
                         // RIGHT
                         sequential(
@@ -143,7 +159,6 @@ public class RED_AUTO extends OpMode {
         motorstopperservo = hardwareMap.get(Servo.class, "motor stopper servo");
 
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightServo.setDirection(Servo.Direction.REVERSE);
 
         //rightStartServo = rightServo.getPosition();
         //leftStartServo = rightServo.getPosition();
@@ -157,7 +172,6 @@ public class RED_AUTO extends OpMode {
     @Override
     public void start() {
         rightServoPos = 0.5;
-        rightServo.setPosition(0);
 
         schedule(autoRoutine());
 
@@ -168,19 +182,16 @@ public class RED_AUTO extends OpMode {
     @Override
     public void loop() {
 
-        // Update PedroPathing
         follower.update();
 
-// Execute the Ivy scheduler
-        Scheduler.execute();
+        // Update tags first
+        tags.clear();
 
-// Constantly apply the current servo position
-        rightServo.setPosition(rightServoPos);
+        LLResult result = limelight.getLatestResult();
 
         // Clear old detections so invalid frames don't leave stale tags
         tags.clear();
 
-        LLResult result = limelight.getLatestResult();
 
         telemetry.addData("Limelight Connected", limelight.isConnected());
         telemetry.addData("Following Path", follower.following());
@@ -218,13 +229,30 @@ public class RED_AUTO extends OpMode {
             telemetry.addLine("No valid Limelight result");
         }
 
+        // Execute scheduler after updating tags
+        Scheduler.execute();
+
+        // Apply servo position
+        rightServo.setPosition(rightServoPos);
+
+        telemetry.addData("Following Path", follower.following());
         telemetry.addData("Detected Tag IDs", tags.toString());
 
         telemetry.update();
+
     }
 
     @Override
     public void stop() {
+
+        rightServoPos = 0.5;
+        rightServo.setPosition(0.5);
+
+        intake.setPower(0);
+        shooter.setPower(0);
+
+        motorstopperservo.setPosition(0);
+
         limelight.stop();
     }
 
@@ -253,13 +281,15 @@ public class RED_AUTO extends OpMode {
                 instant(() -> motorstopperservo.setPosition(0)),
 
                 // Stop shooter
-                instant(() -> shooter.setPower(0))
+                instant(() -> shooter.setPower(-0.3))
         );
     }
 
     private Command flower() {
         return sequential(
+                // Keep servo closed while approaching
                 instant(() -> rightServoPos = 0.5),
+
                 // Drive to the flower
                 follow(follower, flower1()),
 
@@ -268,29 +298,30 @@ public class RED_AUTO extends OpMode {
 
                 waitMs(300),
 
-                // Move into the flower and collect
+                // Move into the flower
                 follow(follower, flower2()),
 
                 waitMs(100),
 
+                // Start intake
                 instant(() -> intake.setPower(-0.9)),
 
-                // Keep feeding for 1 second
+                // Collect
                 waitMs(1000),
 
-                // Stop feeding
+                // Stop intake
                 instant(() -> intake.setPower(0)),
 
                 waitMs(1000),
 
-                // Close the intake servo
+                // Close intake servo
                 instant(() -> rightServoPos = 0.5),
 
-                // Return from the flower
-                follow(follower, flower1()),
+                // Return from flower
+                follow(follower, flowerReturnToFlower1()),
 
-                // Continue along the path
-                follow(follower, checkPath())
+                // Return to checking position
+                follow(follower, flowerReturnToCheck())
         );
     }
 }
