@@ -267,8 +267,8 @@ public class RED_AUTO extends OpMode {
                 // Feed the balls
                 instant(() -> intake.setPower(-0.9)),
 
-                // Keep feeding for 1 second
-                waitMs(1000),
+                // Keep feeding for 2 seconds
+                waitMs(2000),
 
                 // Stop feeding
                 instant(() -> intake.setPower(0)),

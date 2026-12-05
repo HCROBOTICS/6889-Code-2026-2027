@@ -37,15 +37,17 @@ public class always_shoot extends OpMode {
     private Servo motorstopperservo;
     private DcMotor shooter;
     private DcMotor intake;
-    //int rightStartServo;
-    //int leftStartServo;
+    private double rightServoPos;
+    private boolean redTagSeenAtCheck = false;
     Limelight3A limelight;
     ArrayList<Integer> tags = new ArrayList<>();
     private final PoseFactory p = PoseFactory.degrees(); // (X, Y, heading in deg.)
 
-    private final Pose startPose = p.of(8, 24, 180);
+    private final Pose startPose = p.of(8, 24, 0);
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
+    private final Pose flower1 = p.of(30, 48.54, 180);
+    private final Pose flower2 = p.of(20, 48.54, 180);
     private final Pose path1l = p.of(58.82, 122.90, -90);
     private final Pose path1lDone = p.of(12.37, 106.83, -180);
     private final Pose path1rDone = p.of(12.37, 90, 180); //curve with ctrlPose1
@@ -69,6 +71,19 @@ public class always_shoot extends OpMode {
     private Path path1rDone() {
         return curve(path1r, controlPose1, path1rDone).linear(path1r, path1rDone).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
     }
+    private Path flower1() {
+        return line(path1r, flower1).linear(path1r, flower1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+    }
+    private Path flower2() {
+        return line(flower1, flower2).linear(flower1, flower2).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
+    }
+    private Path flowerReturnToFlower1() {
+        return line(flower2, flower1).linear(flower2, flower1).with(Constants.foresightConfig.maxPathSpeed.at(0.4));
+    }
+
+    private Path flowerReturnToCheck() {
+        return line(flower1, checkPath1).linear(flower1, checkPath1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+    }
 
     private boolean hasAnyTag(int... tagIds) {
         for (int tagId : tagIds) {
@@ -81,18 +96,19 @@ public class always_shoot extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
-                // Drive to AprilTag checking position
-                follow(follower, checkPath()),
+                instant(() -> rightServoPos = 0.5),
+                follow(follower, path1r()),
 
+                shoot(),
                 waitMs(200),
+                flower(),
+                // Allow Limelight time to get a reading
+                waitMs(300),
+
+                // Save whether a red tag was detected at the checking position
                 follow(follower, path1r()),
                 shoot(),
                 follow(follower, path1rDone())
-
-                // If ANY are detected: Red audience is 34, 35, 36, 37; Blue opposite audience is 42, 43, 44, 45
-                //      RIGHT
-                // Otherwise:
-                //      LEFT
         );
     }
 
@@ -111,14 +127,13 @@ public class always_shoot extends OpMode {
         //result.getPipeLineIndex()
 
 
-        leftServo = hardwareMap.get(Servo.class, "left intake servo");
+        //leftServo = hardwareMap.get(Servo.class, "left intake servo");
         rightServo = hardwareMap.get(Servo.class, "right intake servo");
         intake = hardwareMap.get(DcMotor.class, "intake");
         shooter = hardwareMap.get(DcMotor.class, "shooter");
         motorstopperservo = hardwareMap.get(Servo.class, "motor stopper servo");
 
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        rightServo.setDirection(Servo.Direction.REVERSE);
 
         //rightStartServo = rightServo.getPosition();
         //leftStartServo = rightServo.getPosition();
@@ -131,7 +146,10 @@ public class always_shoot extends OpMode {
 
     @Override
     public void start() {
-        schedule(autoRoutine());        //comment this if not using paths
+        rightServoPos = 0.5;
+
+        schedule(autoRoutine());
+
         intake.setPower(0);
         shooter.setPower(-0.3);
     }
@@ -139,18 +157,16 @@ public class always_shoot extends OpMode {
     @Override
     public void loop() {
 
-        rightServo.setPosition(0.35);
-        leftServo.setPosition(0.175);
-        // Update PedroPathing
         follower.update();
 
-        // IMPORTANT: Execute the Ivy scheduler every loop!
-        Scheduler.execute();
+        // Update tags first
+        tags.clear();
+
+        LLResult result = limelight.getLatestResult();
 
         // Clear old detections so invalid frames don't leave stale tags
         tags.clear();
 
-        LLResult result = limelight.getLatestResult();
 
         telemetry.addData("Limelight Connected", limelight.isConnected());
         telemetry.addData("Following Path", follower.following());
@@ -188,18 +204,36 @@ public class always_shoot extends OpMode {
             telemetry.addLine("No valid Limelight result");
         }
 
+        // Execute scheduler after updating tags
+        Scheduler.execute();
+
+        // Apply servo position
+        rightServo.setPosition(rightServoPos);
+
+        telemetry.addData("Following Path", follower.following());
         telemetry.addData("Detected Tag IDs", tags.toString());
 
         telemetry.update();
+
     }
 
     @Override
     public void stop() {
+
+        rightServoPos = 0.5;
+        rightServo.setPosition(0.5);
+
+        intake.setPower(0);
+        shooter.setPower(0);
+
+        motorstopperservo.setPosition(0);
+
         limelight.stop();
     }
 
     private Command shoot() {
         return sequential(
+                instant(() -> rightServoPos = 0.5),
                 // Start shooter
                 instant(() -> shooter.setPower(-0.75)),
 
@@ -212,8 +246,8 @@ public class always_shoot extends OpMode {
                 // Feed the balls
                 instant(() -> intake.setPower(-0.9)),
 
-                // Keep feeding for 1 second
-                waitMs(1000),
+                // Keep feeding for 2 seconds
+                waitMs(2000),
 
                 // Stop feeding
                 instant(() -> intake.setPower(0)),
@@ -222,7 +256,53 @@ public class always_shoot extends OpMode {
                 instant(() -> motorstopperservo.setPosition(0)),
 
                 // Stop shooter
-                instant(() -> shooter.setPower(0))
+                instant(() -> shooter.setPower(-0.3))
+        );
+    }
+
+    private Command flower() {
+        return sequential(
+                // Keep servo closed while approaching
+                instant(() -> rightServoPos = 0.5),
+
+                // Drive to the flower
+                follow(follower, flower1()),
+
+                // Open the intake servo
+                instant(() -> rightServoPos = 0.89),
+
+                waitMs(300),
+
+                // Move into the flower
+                follow(follower, flower2()),
+
+                waitMs(100),
+
+                // Start intake
+                instant(() -> intake.setPower(-0.9)),
+
+                waitMs(100),
+                instant(() -> rightServoPos = 0.9),
+                waitMs(100),
+                instant(() -> rightServoPos = 0.85),
+
+                // Collect
+                waitMs(1000),
+                instant(() -> rightServoPos = 0.87),
+
+                // Stop intake
+                instant(() -> intake.setPower(0)),
+
+                waitMs(1000),
+
+                // Close intake servo
+                instant(() -> rightServoPos = 0.5),
+
+                // Return from flower
+                follow(follower, flowerReturnToFlower1()),
+
+                // Return to checking position
+                follow(follower, flowerReturnToCheck())
         );
     }
 }
