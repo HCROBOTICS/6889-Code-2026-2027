@@ -39,9 +39,9 @@ public class park_right extends OpMode {
     ArrayList<Integer> tags = new ArrayList<>();
     private final PoseFactory p = PoseFactory.degrees(); // (X, Y, heading in deg.)
 
-    private final Pose startPose = p.of(8, 24, 180);
-    private final Pose path1 = p.of(18.30, 24.00, 180);
-    private final Pose path2 = p.of(11.09, 94, 180);
+    private final Pose startPose = p.of(8, 24, 0);
+    private final Pose path1 = p.of(18.30, 24.00, 0);
+    private final Pose path2 = p.of(11.09, 94, 0);
     private final Pose controlPose1 = p.of(27.453857791225424, 54.282904689863834, 0);
 
 

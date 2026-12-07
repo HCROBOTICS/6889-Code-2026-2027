@@ -37,6 +37,7 @@ public class BLUE_AUTO extends OpMode {
     private Servo motorstopperservo;
     private DcMotor shooter;
     private DcMotor intake;
+    private DcMotor intake2;
     private double rightServoPos;
     private boolean redTagSeenAtCheck = false;
     Limelight3A limelight;
@@ -47,7 +48,7 @@ public class BLUE_AUTO extends OpMode {
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
     private final Pose flower1 = p.of(30, 48.54, 180);
-    private final Pose flower2 = p.of(20, 48.54, 180);
+    private final Pose flower2 = p.of(22, 48.54, 180);
     private final Pose path1l = p.of(58.82, 122.90, -90);
     private final Pose path1lDone = p.of(12.37, 106.83, -180);
     private final Pose path1rDone = p.of(12.37, 90, 180); //curve with ctrlPose1
@@ -151,6 +152,7 @@ public class BLUE_AUTO extends OpMode {
         //leftServo = hardwareMap.get(Servo.class, "left intake servo");
         rightServo = hardwareMap.get(Servo.class, "right intake servo");
         intake = hardwareMap.get(DcMotor.class, "intake");
+        intake2 = hardwareMap.get(DcMotor.class, "second intake");
         shooter = hardwareMap.get(DcMotor.class, "shooter");
         motorstopperservo = hardwareMap.get(Servo.class, "motor stopper servo");
 
@@ -266,12 +268,14 @@ public class BLUE_AUTO extends OpMode {
 
                 // Feed the balls
                 instant(() -> intake.setPower(-0.9)),
+                instant(() -> intake2.setPower(-0.8)),
 
                 // Keep feeding for 2 seconds
                 waitMs(2000),
 
                 // Stop feeding
                 instant(() -> intake.setPower(0)),
+                instant(() -> intake2.setPower(0)),
 
                 // Close stopper
                 instant(() -> motorstopperservo.setPosition(0)),
