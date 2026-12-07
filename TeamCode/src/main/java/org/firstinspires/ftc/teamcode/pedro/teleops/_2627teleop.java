@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "metesti")
+@TeleOp(name = "26-27 TELEOP")
 public class _2627teleop extends LinearOpMode {
 
     private DcMotor FL;
