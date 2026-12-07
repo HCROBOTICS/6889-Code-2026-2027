@@ -29,7 +29,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Autonomous
+@Autonomous(name = "BLUE AUTONOMOUS")
 public class BLUE_AUTO extends OpMode {
     private Follower follower;
     private Servo leftServo;

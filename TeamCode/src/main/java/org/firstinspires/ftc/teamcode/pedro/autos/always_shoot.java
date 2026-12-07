@@ -29,7 +29,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Autonomous
+@Autonomous(name = "UNIVERSAL AUTONOMOUS (no limelight)")
 public class always_shoot extends OpMode {
     private Follower follower;
     private Servo leftServo;

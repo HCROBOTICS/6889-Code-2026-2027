@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
-@Autonomous
+@Autonomous(name = "PARK (right side of box)")
 public class park_right extends OpMode {
     private Follower follower;
     private Servo leftServo;

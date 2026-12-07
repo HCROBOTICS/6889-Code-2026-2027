@@ -26,7 +26,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Autonomous
+@Autonomous(name = "PARK (left side of box)")
 public class park_left extends OpMode {
     private Follower follower;
     private Servo leftServo;
