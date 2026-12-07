@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.pedro.teleops;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -5,10 +6,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
-import org.firstinspires.ftc.robotcore.external.JavaUtil;
 
-@TeleOp(name = "metesti (Blocks to Java)")
+@TeleOp(name = "metesti")
 public class _2627teleop extends LinearOpMode {
 
     private DcMotor FL;
@@ -21,10 +20,14 @@ public class _2627teleop extends LinearOpMode {
     private DcMotor intake;
     private DcMotor secondintake;
 
+    double frontLeftPower;
+    double frontRightPower;
+    double backLeftPower;
+    double backRightPower;
     double boost;
-    float yaw;
-    float axial;
-    float lateral;
+    double yaw;
+    double axial;
+    double lateral;
 
     /**
      * This OpMode illustrates driving a 4-motor Omni-Directional (or Holonomic) robot.
@@ -47,7 +50,6 @@ public class _2627teleop extends LinearOpMode {
     @Override
     public void runOpMode() {
         double intake_power;
-        ElapsedTime runtime;
         int motor_stopper;
 
         FL = hardwareMap.get(DcMotor.class, "FL");
@@ -60,7 +62,6 @@ public class _2627teleop extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         secondintake = hardwareMap.get(DcMotor.class, "second intake");
 
-        runtime = new ElapsedTime();
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
         FR.setDirection(DcMotor.Direction.FORWARD);
@@ -68,13 +69,19 @@ public class _2627teleop extends LinearOpMode {
         shooter.setDirection(DcMotor.Direction.REVERSE);
         rightintakeservo.setDirection(Servo.Direction.FORWARD);
         motorstopperservo.setDirection(Servo.Direction.FORWARD);
+        frontLeftPower = 0.1;
+        backRightPower = 0.1;
+        frontRightPower = 0.1;
+        backLeftPower = 0.1;
+        axial = 0.1;
+        lateral = 0.1;
+        yaw = 0.1;
         intake_power = 0.7;
         rightintakeservo.setPosition(0.5);
         motor_stopper = 0;
         telemetry.addData("Status", "Initialized");
         telemetry.update();
         waitForStart();
-        runtime.reset();
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         while (opModeIsActive()) {
             axial = -gamepad2.left_stick_y;
@@ -137,16 +144,11 @@ public class _2627teleop extends LinearOpMode {
      * Describe this function...
      */
     private void drive() {
-        int frontLeftPower;
-        int frontRightPower;
-        int backLeftPower;
-        int backRightPower;
-
         if (gamepad2.left_stick_x > 0.07 || gamepad2.right_stick_x > 0.07 || gamepad2.left_stick_y > 0.07 || gamepad2.left_stick_x < -0.07 || gamepad2.right_stick_x < -0.07 || gamepad2.left_stick_y < -0.07) {
-            frontLeftPower = (int) ((axial + lateral + yaw) * 0.7 + boost);
-            frontRightPower = (int) (((axial - lateral) - yaw) * 0.7 + boost);
-            backLeftPower = (int) (((axial - lateral) + yaw) * 0.7 + boost);
-            backRightPower = (int) (((axial + lateral) - yaw) * 0.7 + boost);
+            frontLeftPower = (axial + lateral + yaw) * 0.7 + boost;
+            frontRightPower = ((axial - lateral) - yaw) * 0.7 + boost;
+            backLeftPower = ((axial - lateral) + yaw) * 0.7 + boost;
+            backRightPower = ((axial + lateral) - yaw) * 0.7 + boost;
         } else {
             frontLeftPower = 0;
             backRightPower = 0;
