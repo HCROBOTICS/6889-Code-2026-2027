@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.pedro.teleops;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -7,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "26-27 TELEOP")
+@TeleOp(name = "_2627teleop2 (Blocks to Java)")
 public class _2627teleop extends LinearOpMode {
 
     private DcMotor FL;
@@ -17,13 +16,13 @@ public class _2627teleop extends LinearOpMode {
     private DcMotor shooter;
     private Servo rightintakeservo;
     private Servo motorstopperservo;
-    private DcMotor intake;
     private DcMotor secondintake;
+    private DcMotor intake;
 
     double frontLeftPower;
     double frontRightPower;
-    double backLeftPower;
     double backRightPower;
+    double backLeftPower;
     double boost;
     double yaw;
     double axial;
@@ -59,8 +58,8 @@ public class _2627teleop extends LinearOpMode {
         shooter = hardwareMap.get(DcMotor.class, "shooter");
         rightintakeservo = hardwareMap.get(Servo.class, "right intake servo");
         motorstopperservo = hardwareMap.get(Servo.class, "motor stopper servo");
-        intake = hardwareMap.get(DcMotor.class, "intake");
         secondintake = hardwareMap.get(DcMotor.class, "second intake");
+        intake = hardwareMap.get(DcMotor.class, "intake");
 
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
@@ -77,6 +76,7 @@ public class _2627teleop extends LinearOpMode {
         lateral = 0.1;
         yaw = 0.1;
         intake_power = 0.7;
+        boost = 0.1;
         rightintakeservo.setPosition(0.5);
         motor_stopper = 0;
         telemetry.addData("Status", "Initialized");
@@ -87,12 +87,33 @@ public class _2627teleop extends LinearOpMode {
             axial = -gamepad2.left_stick_y;
             lateral = gamepad2.left_stick_x;
             yaw = gamepad2.right_stick_x;
-            if (gamepad2.left_bumper) {
+            if (gamepad1.left_trigger > 0) {
                 boost = -0.3;
-            } else if (gamepad2.right_bumper) {
+            } else if (gamepad1.right_trigger > 0) {
                 boost = 0.2;
             } else {
                 boost = 0;
+            }
+            if (gamepad2.right_bumper) {
+                shooter.setPower(1);
+                if (((DcMotorEx) shooter).getVelocity() > 1250) {
+                    shooter.setPower(0.25);
+                }
+                if (((DcMotorEx) shooter).getVelocity() > 1100) {
+                    secondintake.setPower(1);
+                } else {
+                    secondintake.setPower(0);
+                }
+            } else if (gamepad2.left_bumper) {
+                shooter.setPower(-0.75);
+                ((DcMotorEx) shooter).setVelocity(-500);
+                secondintake.setPower(-0.7);
+                if (!gamepad1.start) {
+                    intake.setPower(intake_power);
+                }
+            } else {
+                ((DcMotorEx) shooter).setVelocity(0);
+                shooter.setPower(0);
             }
             drive();
             if (gamepad1.dpad_left) {
@@ -111,27 +132,6 @@ public class _2627teleop extends LinearOpMode {
             if (gamepad1.dpad_down) {
                 rightintakeservo.setPosition(0.87);
             }
-            if (gamepad1.right_trigger > 0) {
-                shooter.setPower(1);
-                if (((DcMotorEx) shooter).getVelocity() > 1250) {
-                    shooter.setPower(0.25);
-                }
-                if (((DcMotorEx) shooter).getVelocity() > 1100) {
-                    secondintake.setPower(1);
-                } else {
-                    secondintake.setPower(0);
-                }
-            } else if (gamepad1.left_trigger > 0) {
-                shooter.setPower(-0.75);
-                ((DcMotorEx) shooter).setVelocity(-500);
-                secondintake.setPower(-0.7);
-                if (!gamepad1.start) {
-                    intake.setPower(intake_power);
-                }
-            } else {
-                ((DcMotorEx) shooter).setVelocity(0);
-                shooter.setPower(0);
-            }
             if (!(gamepad1.right_trigger > 0 || gamepad1.left_trigger > 0)) {
                 secondintake.setPower(0);
             }
@@ -145,10 +145,10 @@ public class _2627teleop extends LinearOpMode {
      */
     private void drive() {
         if (gamepad2.left_stick_x > 0.07 || gamepad2.right_stick_x > 0.07 || gamepad2.left_stick_y > 0.07 || gamepad2.left_stick_x < -0.07 || gamepad2.right_stick_x < -0.07 || gamepad2.left_stick_y < -0.07) {
-            frontLeftPower = (axial + lateral + yaw) * 0.7 + boost;
-            frontRightPower = ((axial - lateral) - yaw) * 0.7 + boost;
-            backLeftPower = ((axial - lateral) + yaw) * 0.7 + boost;
-            backRightPower = ((axial + lateral) - yaw) * 0.7 + boost;
+            frontLeftPower = (axial + lateral + yaw) * (0.7 + boost);
+            frontRightPower = ((axial - lateral) - yaw) * (0.7 + boost);
+            backLeftPower = ((axial - lateral) + yaw) * (0.7 + boost);
+            backRightPower = ((axial + lateral) - yaw) * (0.7 + boost);
         } else {
             frontLeftPower = 0;
             backRightPower = 0;
