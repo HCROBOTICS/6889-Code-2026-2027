@@ -48,12 +48,13 @@ public class RED_AUTO extends OpMode {
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
     private final Pose flower1 = p.of(30, 48.54, 180);
-    private final Pose flower2 = p.of(25, 48.54, 180);
+    private final Pose flower2 = p.of(20.5, 48.54, 180);
     private final Pose path1l = p.of(58.82, 122.90, -90);
-    private final Pose path1lDone = p.of(12.37, 106.83, -180);
-    private final Pose path1rDone = p.of(12.37, 90, 180); //curve with ctrlPose1
+    private final Pose path1lDone = p.of(17, 106.83, -180);
+    private final Pose path1rDone = p.of(17, 92.00, 180); //curve with ctrlPose1
 
-    private final Pose controlPose1 = p.of(13.72919818456884, 26.615733736762472, 0);
+    private final Pose controlPose1 = p.of(24.839636913767023, 46.440242057488646, 0);
+    private final Pose controlPose2 = p.of(34.08320726172465, 31.83963691376701, 0);
 
 
     private Path checkPath() {
@@ -83,7 +84,7 @@ public class RED_AUTO extends OpMode {
     }
 
     private Path flowerReturnToCheck() {
-        return line(flower1, checkPath1).linear(flower1, checkPath1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+        return curve(flower1, controlPose2, checkPath1).linear(flower1, checkPath1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
     }
 
     private boolean hasAnyTag(int... tagIds) {
@@ -323,11 +324,14 @@ public class RED_AUTO extends OpMode {
 
                 waitMs(1000),
 
-                // Close intake servo
-                instant(() -> rightServoPos = 0.5),
+                // Close intake slightly to keep balls in
+                instant(() -> rightServoPos = 0.8),
 
                 // Return from flower
                 follow(follower, flowerReturnToFlower1()),
+
+                // Close intake servo
+                instant(() -> rightServoPos = 0.5),
 
                 // Return to checking position
                 follow(follower, flowerReturnToCheck())
