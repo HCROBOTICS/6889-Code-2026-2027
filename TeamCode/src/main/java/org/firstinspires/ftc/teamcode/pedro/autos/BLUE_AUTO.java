@@ -48,12 +48,13 @@ public class BLUE_AUTO extends OpMode {
     private final Pose checkPath1 = p.of(58.82, 37.17, 90);
     private final Pose path1r = p.of(19, 20, 45);
     private final Pose flower1 = p.of(30, 48.54, 180);
-    private final Pose flower2 = p.of(22, 48.54, 180);
+    private final Pose flower2 = p.of(20.5, 48.54, 180);
     private final Pose path1l = p.of(58.82, 122.90, -90);
-    private final Pose path1lDone = p.of(12.37, 106.83, -180);
-    private final Pose path1rDone = p.of(12.37, 90, 180); //curve with ctrlPose1
+    private final Pose path1lDone = p.of(17, 106.83, -180);
+    private final Pose path1rDone = p.of(17, 92.00, 180); //curve with ctrlPose1
 
-    private final Pose controlPose1 = p.of(13.72919818456884, 26.615733736762472, 0);
+    private final Pose controlPose1 = p.of(24.839636913767023, 46.440242057488646, 0);
+    private final Pose controlPose2 = p.of(34.08320726172465, 31.83963691376701, 0);
 
 
     private Path checkPath() {
@@ -83,7 +84,7 @@ public class BLUE_AUTO extends OpMode {
     }
 
     private Path flowerReturnToCheck() {
-        return line(flower1, checkPath1).linear(flower1, checkPath1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
+        return curve(flower1, controlPose2, checkPath1).linear(flower1, checkPath1).with(Constants.foresightConfig.maxPathSpeed.at(0.75));
     }
 
     private boolean hasAnyTag(int... tagIds) {
@@ -235,6 +236,10 @@ public class BLUE_AUTO extends OpMode {
 
         telemetry.addData("Following Path", follower.following());
         telemetry.addData("Detected Tag IDs", tags.toString());
+        telemetry.addData("Follower Mode", follower.mode());
+        telemetry.addData("Path Completion", follower.completion());
+        telemetry.addData("Remaining Distance", follower.remainingDistance());
+        telemetry.addData("Distance to Endpoint", follower.distanceToEndpoint());
 
         telemetry.update();
 
@@ -268,7 +273,7 @@ public class BLUE_AUTO extends OpMode {
 
                 // Feed the balls
                 instant(() -> intake.setPower(-0.9)),
-                instant(() -> intake2.setPower(-0.8)),
+                instant(() -> intake2.setPower(0.8)),
 
                 // Keep feeding for 2 seconds
                 waitMs(2000),
@@ -285,6 +290,7 @@ public class BLUE_AUTO extends OpMode {
         );
     }
 
+
     private Command flower() {
         return sequential(
                 // Keep servo closed while approaching
@@ -293,25 +299,23 @@ public class BLUE_AUTO extends OpMode {
                 // Drive to the flower
                 follow(follower, flower1()),
 
-                // Open the intake servo
+                // Open intake servo
                 instant(() -> rightServoPos = 0.89),
-
                 waitMs(300),
 
-                // Move into the flower
+                // START INTAKE BEFORE MOVING INTO THE FLOWER
+                instant(() -> intake.setPower(-0.9)),
+
+                // Move into the flower while intake is running
                 follow(follower, flower2()),
 
                 waitMs(100),
 
-                // Start intake
-                instant(() -> intake.setPower(-0.9)),
-
-                waitMs(100),
                 instant(() -> rightServoPos = 0.9),
                 waitMs(100),
                 instant(() -> rightServoPos = 0.85),
 
-                // Collect
+                // Continue collecting
                 waitMs(1000),
                 instant(() -> rightServoPos = 0.87),
 
@@ -320,14 +324,18 @@ public class BLUE_AUTO extends OpMode {
 
                 waitMs(1000),
 
-                // Close intake servo
-                instant(() -> rightServoPos = 0.5),
+                // Close intake slightly to keep balls in
+                instant(() -> rightServoPos = 0.8),
 
                 // Return from flower
                 follow(follower, flowerReturnToFlower1()),
+
+                // Close intake servo
+                instant(() -> rightServoPos = 0.5),
 
                 // Return to checking position
                 follow(follower, flowerReturnToCheck())
         );
     }
+
 }
