@@ -266,6 +266,7 @@ public class RED_AUTO extends OpMode {
                 instant(() -> rightServoPos = 0.5),
                 // Start shooter
                 instant(() -> shooter.setPower(-0.75)),
+                instant(() -> backShooter.setPower(0.5)),
 
                 // Let shooter spin up
                 waitMs(2000),
@@ -275,7 +276,7 @@ public class RED_AUTO extends OpMode {
 
                 // Feed the balls
                 instant(() -> intake.setPower(-0.9)),
-                instant(() -> intake2.setPower(0.8)),
+                instant(() -> intake2.setPower(-0.8)),
 
                 // Keep feeding for 2 seconds
                 waitMs(2000),
@@ -288,7 +289,8 @@ public class RED_AUTO extends OpMode {
                 instant(() -> motorstopperservo.setPosition(0)),
 
                 // Stop shooter
-                instant(() -> shooter.setPower(-0.3))
+                instant(() -> shooter.setPower(-0.3)),
+                instant(() -> backShooter.setPower(0))
         );
     }
 
